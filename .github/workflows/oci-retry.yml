@@ -26,6 +26,9 @@ jobs:
         run: |
           mkdir -p ~/.oci
           printf '%s\n' "$OCI_PRIVATE_KEY" > ~/.oci/oci_api_key.pem
+          BODY=$(grep -E '^[A-Za-z0-9+/=]+$' ~/.oci/oci_api_key.pem | tr -d '\n')
+          { echo "-----BEGIN PRIVATE KEY-----"; echo "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > ~/.oci/oci_api_key.pem.tmp
+          mv ~/.oci/oci_api_key.pem.tmp ~/.oci/oci_api_key.pem
           chmod 600 ~/.oci/oci_api_key.pem
           cat > ~/.oci/config <<EOF
           [DEFAULT]
