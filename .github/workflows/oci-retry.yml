@@ -2,7 +2,7 @@ name: OCI A1 retry launch
 
 on:
   schedule:
-    - cron: "*/2 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
