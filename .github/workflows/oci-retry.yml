@@ -8,6 +8,9 @@ on:
 concurrency:
   group: oci-retry
   cancel-in-progress: false
+permissions:
+  actions: write
+  contents: read
 
 jobs:
   launch:
@@ -43,7 +46,7 @@ jobs:
         env:
           OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
         run: |
-          for i in $(seq 1 170); do
+          for i in $(seq 1 115); do
             echo "Attempt $i $(date -u +%FT%TZ)"
             OUT=$(bash oci-launch-once.sh 2>&1) && RC=0 || RC=$?
             echo "$OUT"
@@ -51,3 +54,5 @@ jobs:
             if [ $RC -ne 0 ]; then exit $RC; fi
             sleep 60
           done
+          echo "Loop finished without capacity, chaining next run."
+          GH_TOKEN=${{ github.token }} gh workflow run oci-retry.yml --ref main --repo ${{ github.repository }}
