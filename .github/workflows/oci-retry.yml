@@ -52,7 +52,7 @@ jobs:
             echo "$OUT"
             if echo "$OUT" | grep -q "Instance created successfully\|Instance already exists"; then exit 0; fi
             if [ $RC -ne 0 ]; then exit $RC; fi
-            sleep 60
+            if echo "$OUT" | grep -q "Rate limited"; then sleep 300; else sleep 30; fi
           done
           echo "Loop finished without capacity, chaining next run."
           GH_TOKEN=${{ github.token }} gh workflow run oci-retry.yml --ref main --repo ${{ github.repository }}
